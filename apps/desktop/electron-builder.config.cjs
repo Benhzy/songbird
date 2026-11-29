@@ -20,6 +20,7 @@ const {
   store,
   storeMsix,
   displayName,
+  macBundleName,
   appId,
   appNamePascal,
   artifactNamePascal,
@@ -28,6 +29,14 @@ const {
   msixAppIdWithOrg,
   token
 } = require('./product-identity.cjs')
+
+// The name the packaged files carry. macOS builds (always made on a Mac) use the bundle name, so
+// `<name>.app/Contents/MacOS/<name>` stays where the installer, updater and uninstaller look; when
+// it differs from the display name, Finder, the Dock and the menu bar show the display name through
+// a localized InfoPlist.strings (`LSHasLocalizedDisplayName`). Finder honours that only while the
+// Info.plist CFBundleDisplayName equals the bundle's file name, so the plist keeps the file name.
+const fileName = process.platform === 'darwin' ? macBundleName || displayName : displayName
+const localizedMacName = fileName !== displayName
 
 // `storeMsix` is optional on the identity type but guaranteed present when
 // `store` is true (product-identity.cjs spreads it only in that branch).
@@ -73,8 +82,8 @@ const publicUrl = feedContract.feedBaseUrl(process.env.CLOUDFLARE_R2_PUBLIC_URL)
 module.exports = {
   electronVersion,
   appId,
-  productName: displayName,
-  executableName: displayName,
+  productName: fileName,
+  executableName: fileName,
   protocols: [
     {
       name: `${displayName} Protocol`,
@@ -135,7 +144,8 @@ module.exports = {
     {
       from: 'assets/icon.ico',
       to: 'icon.ico'
-    }
+    },
+    ...(localizedMacName ? [{ from: 'packaging/mac-display-name/InfoPlist.strings', to: 'en.lproj/InfoPlist.strings' }] : [])
   ],
   asar: {
     unpack: ['**/*.node', '**/prebuilds/**', 'dist/**']
@@ -162,9 +172,10 @@ module.exports = {
       : null,
     category: 'public.app-category.developer-tools',
     extendInfo: {
-      CFBundleDisplayName: displayName,
-      CFBundleExecutable: displayName,
-      CFBundleName: displayName,
+      CFBundleDisplayName: fileName,
+      CFBundleExecutable: fileName,
+      CFBundleName: fileName,
+      ...(localizedMacName ? { LSHasLocalizedDisplayName: true } : {}),
       LSRequiresNativeExecution: true,
       NSAudioCaptureUsageDescription: `${displayName} uses audio capture for voice conversations.`,
       NSCameraUsageDescription: `${displayName} uses the camera when a plugin or feature you enable requests it.`,

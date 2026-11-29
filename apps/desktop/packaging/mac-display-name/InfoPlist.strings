@@ -1,0 +1,5 @@
+/* Songbird fork: the name Finder, the Dock, Spotlight and the menu bar show for the macOS bundle,
+   whose files keep upstream's name (Hermes.app). Packaged by electron-builder.config.cjs; keep it
+   equal to the display name in product-identity.cjs. */
+CFBundleName = "Songbird";
+CFBundleDisplayName = "Songbird";

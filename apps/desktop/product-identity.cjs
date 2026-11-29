@@ -8,8 +8,10 @@
 /// <reference types="node" />
 'use strict'
 
+// Songbird fork: `display` is the name people see; `files` keeps upstream's file-system name on
+// macOS, where the installer, updater, uninstaller and signing all find the app as `Hermes.app`.
 const variants = {
-  '': { display: 'Songbird', kebab: 'hermes', pascal: 'Hermes' },
+  '': { display: 'Songbird', files: 'Hermes', kebab: 'hermes', pascal: 'Hermes' },
   light: {
     display: 'Hermes Light',
     kebab: 'hermes-light',
@@ -51,11 +53,9 @@ const buildCommit = /^[a-f0-9]{40}$/.test(buildCommitEnv) ? buildCommitEnv.slice
 if (/^commit\./.test(process.env.HERMES_PAYLOAD_TAG || '') && !buildCommit) {
   throw new Error('A commit build tag requires HERMES_BUILD_COMMIT (the commit identity)')
 }
-const displayName = buildCommit
-  ? `${name.display} ${buildCommit}`
-  : canary
-    ? `${name.display} Canary`
-    : name.display
+const nameSuffix = buildCommit ? ` ${buildCommit}` : canary ? ' Canary' : ''
+const displayName = `${name.display}${nameSuffix}`
+const macBundleName = `${name.files || name.display}${nameSuffix}`
 
 const kebabSuffix = buildCommit ? `-${buildCommit}` : canary ? '-canary' : ''
 const pascalSuffix = buildCommit ? `Commit${buildCommit}` : canary ? 'Canary' : ''
@@ -73,6 +73,7 @@ const identity = {
   store,
   light,
   displayName,
+  macBundleName,
   appId: `com.nousresearch.${name.kebab}${kebabSuffix}`,
   // Store and commit builds do not publish a release feed.
   channel: store || buildCommit ? null : light ? (canary ? 'light-canary' : 'light') : (canary ? 'canary' : 'latest'),

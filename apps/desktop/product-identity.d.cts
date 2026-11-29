@@ -5,6 +5,10 @@ interface ProductIdentity {
   store: boolean
   /** Display name. e.g. "Hermes Light" */
   displayName: string
+  /** macOS bundle and executable name (`<name>.app/Contents/MacOS/<name>`). Equals the display
+   *  name except where a fork shows another name over upstream's file names; a channel build's
+   *  identity carries none and uses the display name. */
+  macBundleName?: string
   /** OS-level app identity. e.g. "com.nousresearch.hermes-light" */
   appId: string
   /** app name in pascal case. e.g. "HermesLight" */
