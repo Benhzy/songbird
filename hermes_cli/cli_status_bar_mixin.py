@@ -27,6 +27,12 @@ _AGENT_COUNTERS = (
     "session_total_tokens", "session_api_calls")
 
 
+def _model_glyph() -> str:
+    """The skin's brand glyph (``☤`` for the default skin) that marks the model segment."""
+    from hermes_cli.cli_modern_layout import _brand_glyph
+    return _brand_glyph()[0]
+
+
 def _threshold_style(value, ladder, fallback: str) -> str:
     """First ``class:status-bar-<name>`` whose ``value >= bound`` in a descending ladder."""
     for bound, name in ladder:
@@ -1043,9 +1049,9 @@ class CLIStatusBarMixin:
 
         if _ok("model"):
             if styled:
-                segs.append([(_SB, " ☤ "), (_STRONG, model_short)])
+                segs.append([(_SB, f" {_model_glyph()} "), (_STRONG, model_short)])
             else:
-                segs.append([("", f"☤ {model_short}")])
+                segs.append([("", f"{_model_glyph()} {model_short}")])
         narrow, wide = width < 52, width >= 76
         if narrow:
             # Narrow bars put duration ahead of the goal segment; the other tiers reverse it.
@@ -1121,7 +1127,7 @@ class CLIStatusBarMixin:
             session_title = (snapshot.get("session_title") or "") if show_title else ""
             segs = self._status_bar_segments(
                 snapshot, width, field_set, self._is_session_yolo_active(), styled=False)
-            parts = ["".join(t for _, t in seg) for seg in segs] or [f"☤ {model_short}"]
+            parts = ["".join(t for _, t in seg) for seg in segs] or [f"{_model_glyph()} {model_short}"]
             # Narrow bars always join the battery with │; wider tiers use the tier separator.
             if battery_label:
                 parts.insert(0, battery_label)
@@ -1157,7 +1163,7 @@ class CLIStatusBarMixin:
                 snapshot, width, field_set, self._is_session_yolo_active(), styled=True)
             sep = " · " if width < 76 else " │ "
             frags: list = []
-            for seg in segs or [[(_SB, " ☤ "), (_STRONG, snapshot["model_short"])]]:
+            for seg in segs or [[(_SB, f" {_model_glyph()} "), (_STRONG, snapshot["model_short"])]]:
                 if frags:
                     frags.append((_DIM, sep))
                 frags.extend(seg)

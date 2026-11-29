@@ -364,7 +364,8 @@ class CLIChatTurnMixin:
                     _cprint(answer_label())
                 if not turn.box_opened:
                     turn.box_opened = True
-                    label = " ☤ Hermes "
+                    from hermes_cli.skin_engine import get_active_skin
+                    label = get_active_skin().get_branding("response_label", " ☤ Hermes ")
                     if self.show_timestamps:
                         label = f"{label}{datetime.now().strftime(self.timestamp_format)} "
                     w = self._scrollback_box_width(getattr(self.console, "width", 80))

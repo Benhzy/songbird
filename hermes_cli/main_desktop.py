@@ -165,8 +165,12 @@ def _desktop_packaged_executable_in(release_dir: Path) -> Optional[Path]:
     if sys.platform == "darwin":
         candidates = list(release_dir.glob("mac*/Hermes.app/Contents/MacOS/Hermes"))
     elif sys.platform == "win32":
+        # Songbird fork: the packaged exe is named after the display name (product-identity.cjs);
+        # Hermes.exe is an upstream-named build.
         candidates = [
-            release_dir / d / "Hermes.exe" for d in ("win-unpacked", "win-ia32-unpacked", "win-arm64-unpacked")
+            release_dir / d / n
+            for d in ("win-unpacked", "win-ia32-unpacked", "win-arm64-unpacked")
+            for n in ("Songbird.exe", "Hermes.exe")
         ]
     else:
         candidates = [

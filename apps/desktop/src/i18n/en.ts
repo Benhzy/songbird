@@ -3352,7 +3352,7 @@ export const en: Translations = {
     placeholderFollowUp: 'Send follow-up',
     newSessionPlaceholders: [
       'What are we building?',
-      'Give Hermes a task',
+      'Give Songbird a task',
       "What's on your mind?",
       'Describe what you need',
       'What should we tackle?',
