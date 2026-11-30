@@ -40,9 +40,22 @@ const STOP_PHRASES: readonly string[] = [
   'cancel'
 ]
 
-// Optional address prefixes so "hermes stop" / "ok stop" / "hey hermes, stop"
-// still count. Stripped before matching the core phrase.
-const ADDRESS_PREFIXES: readonly string[] = ['hey hermes', 'hey hermes,', 'hermes', 'hermes,', 'ok', 'okay', 'hey']
+// Optional address prefixes so "songbird stop" / "ok stop" / "hey songbird, stop"
+// still count. Stripped before matching the core phrase. The legacy "hermes"
+// forms stay so muscle memory keeps working.
+const ADDRESS_PREFIXES: readonly string[] = [
+  'hey songbird',
+  'hey songbird,',
+  'songbird',
+  'songbird,',
+  'hey hermes',
+  'hey hermes,',
+  'hermes',
+  'hermes,',
+  'ok',
+  'okay',
+  'hey'
+]
 
 // Normalise: Unicode-compose (so an NFD "отбой" from STT equals the NFC phrase
 // in config.yaml), lowercase, turn punctuation from ANY script into spaces

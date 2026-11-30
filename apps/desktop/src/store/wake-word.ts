@@ -3,10 +3,24 @@ import { atom } from 'nanostores'
 import { type ClientWakeCaptureHandle, startClientWakeCapture } from '@/lib/wake-client-capture'
 import { $gateway } from '@/store/gateway'
 
-// "Hey Hermes" wake-word listener state for the composer toggle. The gateway is
+// "Songbird" wake-word listener state for the composer toggle. The gateway is
 // the single source of truth (the listener lives in the backend and is shared
 // with the TUI under a single-owner mic lease); this atom is the renderer's
 // cache of that truth, refreshed from every wake.* RPC response we see.
+
+/** Fallback wake phrase shown before the gateway reports the configured one. */
+export const DEFAULT_WAKE_PHRASE = 'songbird'
+
+/**
+ * Wake phrase as shown in the UI: the configured phrase (or the default),
+ * title-cased so "songbird" reads as the name "Songbird" and "hey songbird"
+ * as "Hey Songbird".
+ */
+export function displayWakePhrase(phrase?: string | null): string {
+  const raw = phrase?.trim() || DEFAULT_WAKE_PHRASE
+
+  return raw.replace(/(^|\s)(\p{L})/gu, (_m, space: string, ch: string) => space + ch.toUpperCase())
+}
 
 export interface WakeWordState {
   /** Wake word can run at all (deps + mic + key). With `enabled` false too, hides the toggle. */
@@ -19,7 +33,7 @@ export interface WakeWordState {
   notice: string
   /** A toggle RPC is in flight — guards double-clicks. */
   pending: boolean
-  /** Human-facing wake phrase, e.g. "hey hermes". */
+  /** Configured wake phrase, e.g. "songbird". Render via displayWakePhrase(). */
   phrase: string
 }
 

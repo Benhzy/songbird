@@ -35,6 +35,12 @@ describe('isVoiceStopCommand', () => {
     }
   })
 
+  it('matches stop commands addressed to Songbird', () => {
+    for (const phrase of ['songbird stop', 'Songbird, stop', 'hey songbird stop', 'hey Songbird, never mind']) {
+      expect(isVoiceStopCommand(phrase, { mode: 'default' })).toBe(true)
+    }
+  })
+
   it('does NOT match substantive requests that merely contain "stop"', () => {
     for (const phrase of [
       'stop the docker container',
@@ -49,7 +55,7 @@ describe('isVoiceStopCommand', () => {
   })
 
   it('does not match bare address words or empty input', () => {
-    for (const phrase of ['', '  ', 'hermes', 'hey hermes', 'ok', 'okay', 'hey']) {
+    for (const phrase of ['', '  ', 'hermes', 'hey hermes', 'songbird', 'hey songbird', 'ok', 'okay', 'hey']) {
       expect(isVoiceStopCommand(phrase, { mode: 'default' })).toBe(false)
     }
   })

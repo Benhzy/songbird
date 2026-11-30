@@ -6,6 +6,7 @@ import {
   applyWakeStatus,
   applyWakeStopResult,
   armWakeWord,
+  displayWakePhrase,
   resetWakeWordState,
   resumeWakeAfterVoice,
   toggleWakeWord,
@@ -19,6 +20,20 @@ const requester = (impl: (method: string, params?: Record<string, unknown>) => u
 
 beforeEach(() => {
   resetWakeWordState()
+})
+
+describe('displayWakePhrase', () => {
+  it('falls back to Songbird when the gateway has not reported a phrase', () => {
+    expect(displayWakePhrase('')).toBe('Songbird')
+    expect(displayWakePhrase('   ')).toBe('Songbird')
+    expect(displayWakePhrase(undefined)).toBe('Songbird')
+  })
+
+  it('title-cases the configured phrase', () => {
+    expect(displayWakePhrase('songbird')).toBe('Songbird')
+    expect(displayWakePhrase('hey songbird')).toBe('Hey Songbird')
+    expect(displayWakePhrase('  hey hermes ')).toBe('Hey Hermes')
+  })
 })
 
 describe('applyWakeStatus', () => {
