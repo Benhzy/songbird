@@ -44,6 +44,7 @@ it('the plugin root takes nothing from a home the sandbox check names', async ()
     expandUserPath: value => value,
     hermesHome: home,
     isLaunchedProfile: profile => profile === 'work',
+    openInEditor: async () => false,
     readActiveDesktopProfile: () => null,
     resolveGitBinary: () => 'git',
     resolveRequestedPathForIpc: value => value

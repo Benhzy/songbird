@@ -4,6 +4,7 @@ import { type FC, useMemo } from 'react'
 import { useComposerScope } from '@/app/chat/composer/scope'
 import { useSessionView } from '@/app/chat/session-view'
 import { deriveChangedFiles } from '@/components/assistant-ui/thread/changed-files'
+import { useOpenScript } from '@/components/chat/use-open-script'
 import { WIDGET_SHELL_CLASS } from '@/components/chat/widget-shell'
 import { DiffCount } from '@/components/ui/diff-count'
 import { FadeScroll } from '@/components/ui/fade-scroll'
@@ -11,6 +12,7 @@ import { FileTypeIcon } from '@/components/ui/file-type-icon'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { displayPath } from '@/lib/display-path'
+import { isScriptPath } from '@/lib/open-script'
 import { cn } from '@/lib/utils'
 import { openReviewForPath, revealReview } from '@/store/review'
 
@@ -21,7 +23,8 @@ const MAX_ROWS_HEIGHT = '9.375rem'
 /**
  * Cursor-style "N files changed" summary closing out the newest assistant turn:
  * one row per file it edited with that file's +/-, and a Review action opening
- * the diff pane (⌘G). A row click opens that file's diff directly.
+ * the diff pane (⌘G). A row click opens that file's diff directly, except that a
+ * script opens in VS Code.
  *
  * Wears the shared `WIDGET_SHELL_CLASS` so it reads as the same panel as the
  * transcript's other inline widgets rather than inventing its own chrome.
@@ -36,6 +39,7 @@ export const ChangedFilesCard: FC<{ parts: readonly unknown[] }> = ({ parts }) =
   const viewCwd = useStore(view.$cwd)
   const scopeCwd = view.kind === 'primary' ? null : viewCwd || null
   const composerScope = useComposerScope()
+  const openScript = useOpenScript()
 
   if (files.length === 0) {
     return null
@@ -61,7 +65,11 @@ export const ChangedFilesCard: FC<{ parts: readonly unknown[] }> = ({ parts }) =
           <Tip key={file.path} label={displayPath(file.path)}>
             <button
               className="row-hover flex shrink-0 items-center gap-2 rounded-md px-1.5 py-1 text-left"
-              onClick={() => void openReviewForPath(file.path, scopeCwd, composerScope.target)}
+              onClick={() =>
+                isScriptPath(file.path)
+                  ? openScript(file.path)
+                  : void openReviewForPath(file.path, scopeCwd, composerScope.target)
+              }
               type="button"
             >
               <FileTypeIcon className="shrink-0 text-(--ui-text-tertiary)" path={file.path} size="0.875rem" />

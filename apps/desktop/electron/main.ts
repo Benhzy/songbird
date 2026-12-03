@@ -251,6 +251,7 @@ import { preReadyDockLaunchSteps } from './dock-launch-order'
 import { embedHostOrigin } from './embed-host'
 import { installEmbedReferer } from './embed-referer'
 import { createAmbientClaimArbiter } from './event-dedupe'
+import { openInEditor } from './external-editor'
 import { openExternalUrl as externalOpen, type ExternalOpenDeps, reportPreOpenStatFailure } from './external-open'
 import {
   buildTerminalScript,
@@ -16633,7 +16634,8 @@ registerFsIpc({
   expandUserPath,
   resolveRequestedPathForIpc,
   directoryExists,
-  resolveGitBinary
+  resolveGitBinary,
+  openInEditor: filePath => openInEditor(filePath, { findOnPath })
 })
 
 // Git-driven features (worktrees, review pane, repo scan) — see git-ipc.ts.

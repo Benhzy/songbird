@@ -51,6 +51,7 @@ import {
   mediaPathFromMarkdownHref,
   validImageDimensions
 } from '@/lib/media'
+import { isAbsoluteScriptPath } from '@/lib/open-script'
 import { previewTargetFromMarkdownHref } from '@/lib/preview-targets'
 import { remarkSoftBreaks } from '@/lib/remark-soft-breaks'
 import { sessionRefFromMarkdownHref } from '@/lib/session-refs'
@@ -63,6 +64,7 @@ import { ArtifactCard } from './artifact-card'
 import { SessionRefLink } from './directive-text'
 import { detectEmbed, extractAlert, MarkdownAlert, RichCodeBlock, UrlEmbed } from './embeds'
 import { ResizableMarkdownTable, ResizableMarkdownTh } from './markdown-table'
+import { ScriptPathCode } from './script-path-code'
 import { ToolMediaSlot } from './tool-media-slot'
 import { paragraphPlainText, TranscriptDirectiveLeaf, useResolvedParagraph } from './transcript-directive'
 
@@ -775,9 +777,15 @@ function MarkdownTextSurface({
         // mirroring the CSS isolate that already keeps it out of the
         // plaintext scan. Fenced code never reaches this override; it goes
         // through the code plugin's CodeCard path.
-        inlineCode: ({ className, ...props }: ComponentProps<'code'>) => (
-          <code className={className} dir="ltr" {...props} />
-        ),
+        inlineCode: ({ className, ...props }: ComponentProps<'code'>) => {
+          const text = typeof props.children === 'string' ? props.children : ''
+
+          return !previewOnly && isAbsoluteScriptPath(text) ? (
+            <ScriptPathCode className={className} path={text} {...props} />
+          ) : (
+            <code className={className} dir="ltr" {...props} />
+          )
+        },
         // `---` as quiet spacing, not a heavy full-width rule.
         hr: (_props: ComponentProps<'hr'>) => <div aria-hidden className="my-3" />,
         // Lists and blockquotes have chrome that sits *beside* the text

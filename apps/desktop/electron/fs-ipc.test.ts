@@ -39,6 +39,7 @@ vi.mock('./desktop-plugins-root', () => ({
 import { registerFsIpc } from './fs-ipc'
 
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-fs-ipc-'))
+const openInEditor = vi.fn(async (_file: string) => true)
 
 registerFsIpc({
   hermesHome: scratch,
@@ -48,7 +49,8 @@ registerFsIpc({
   expandUserPath: value => (value.startsWith('~/') ? path.join(scratch, value.slice(2)) : value),
   resolveRequestedPathForIpc: value => value,
   directoryExists: value => fs.existsSync(value),
-  resolveGitBinary: () => 'git'
+  resolveGitBinary: () => 'git',
+  openInEditor
 })
 
 const reveal = (target: string) => electron.handlers.get('hermes:fs:reveal')!({}, target)
@@ -82,6 +84,22 @@ describe('hermes:fs:reveal', () => {
 
     await expect(reveal('~/tilde.md')).resolves.toBe(true)
     expect(electron.showItemInFolder).toHaveBeenCalledWith(here)
+  })
+})
+
+describe('hermes:fs:openInEditor', () => {
+  const open = (target: string) => electron.handlers.get('hermes:fs:openInEditor')!({}, target)
+
+  it('opens an existing file, and answers false for a missing path or a folder', async () => {
+    const script = path.join(scratch, 'run.py')
+    fs.writeFileSync(script, 'print(1)')
+
+    await expect(open(path.join(scratch, 'gone.py'))).resolves.toBe(false)
+    await expect(open(scratch)).resolves.toBe(false)
+    expect(openInEditor).not.toHaveBeenCalled()
+
+    await expect(open(script)).resolves.toBe(true)
+    expect(openInEditor).toHaveBeenCalledExactlyOnceWith(script)
   })
 })
 

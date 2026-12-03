@@ -2,11 +2,13 @@ import { useStore } from '@nanostores/react'
 import { useEffect, useRef, useState } from 'react'
 
 import { useSessionView } from '@/app/chat/session-view'
+import { useOpenScript } from '@/components/chat/use-open-script'
 import { useI18n } from '@/i18n'
 import { isDesktopFsRemoteMode } from '@/lib/desktop-fs'
 import { Download, FolderOpen, MonitorPlay } from '@/lib/icons'
 import { normalizeOrLocalPreviewTarget } from '@/lib/local-preview'
 import { downloadGatewayMediaFile } from '@/lib/media'
+import { isScriptPath } from '@/lib/open-script'
 import { previewName } from '@/lib/preview-targets'
 import { notifyError } from '@/store/notifications'
 import { $previewTabSources, closePreviewForSource, openPreview } from '@/store/preview'
@@ -66,6 +68,7 @@ export function PreviewAttachment({ target }: { target: string }) {
   const targetRef = useRef(target)
   const name = previewName(target)
   const isActive = openSources.includes(target)
+  const openScript = useOpenScript()
 
   cwdRef.current = cwd
   targetRef.current = target
@@ -252,9 +255,20 @@ export function PreviewAttachment({ target }: { target: string }) {
       <span className="grid size-6 shrink-0 place-items-center rounded-md bg-muted/55 text-muted-foreground/85">
         <MonitorPlay className="size-3.5" />
       </span>
-      <span className="min-w-0 flex-1 truncate text-[0.78rem] font-medium text-foreground/90" title={target}>
-        {name}
-      </span>
+      {isScriptPath(target) ? (
+        <button
+          className="min-w-0 flex-1 cursor-pointer truncate text-left text-[0.78rem] font-medium text-foreground/90 underline-offset-2 hover:underline focus-visible:underline"
+          onClick={() => openScript(target)}
+          title={target}
+          type="button"
+        >
+          {name}
+        </button>
+      ) : (
+        <span className="min-w-0 flex-1 truncate text-[0.78rem] font-medium text-foreground/90" title={target}>
+          {name}
+        </span>
+      )}
       {localTarget?.type === 'file' ? (
         // The file already exists on this machine: reveal it in the OS file
         // manager instead of offering to download it again (#101683).

@@ -34,6 +34,8 @@ export interface FsIpcDeps {
   resolveRequestedPathForIpc: (value: string, options: { purpose: string }) => string
   directoryExists: (value: string) => boolean
   resolveGitBinary: () => string
+  /** Open an existing file in VS Code; false when it is not installed. */
+  openInEditor: (filePath: string) => Promise<boolean>
 }
 
 export function registerFsIpc({
@@ -43,7 +45,8 @@ export function registerFsIpc({
   expandUserPath,
   resolveRequestedPathForIpc,
   directoryExists,
-  resolveGitBinary
+  resolveGitBinary,
+  openInEditor
 }: FsIpcDeps) {
   ipcMain.handle('hermes:fs:readDir', async (_event, dirPath) => readDirForIpc(dirPath))
 
@@ -93,6 +96,18 @@ export function registerFsIpc({
       shell.showItemInFolder(local)
 
       return true
+    } catch {
+      return false
+    }
+  })
+
+  // Open a script in VS Code. `false` means "not opened" (no such file here, or no
+  // VS Code), and the renderer shows its own preview instead.
+  ipcMain.handle('hermes:fs:openInEditor', async (_event, targetPath) => {
+    try {
+      const file = resolveRequestedPathForIpc(String(targetPath || ''), { purpose: 'Open in editor' })
+
+      return fs.statSync(file).isFile() && (await openInEditor(file))
     } catch {
       return false
     }

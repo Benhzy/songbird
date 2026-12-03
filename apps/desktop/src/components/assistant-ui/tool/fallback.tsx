@@ -33,6 +33,7 @@ import {
   SCAFFOLD_META_CLASS,
   ScaffoldRow
 } from '@/components/chat/scaffold-row'
+import { useOpenScript } from '@/components/chat/use-open-script'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { CopyButton } from '@/components/ui/copy-button'
@@ -45,6 +46,7 @@ import { useI18n } from '@/i18n'
 import { connectorCalls, mcpTargets } from '@/lib/connector-tools'
 import { PrettyLink, LinkifiedText as SharedLinkifiedText, urlSlugTitleLabel } from '@/lib/external-link'
 import { AlertCircle, CheckCircle2 } from '@/lib/icons'
+import { isScriptPath } from '@/lib/open-script'
 import { toolResultRecord } from '@/lib/tool-result-metadata'
 import { useEnterAnimation } from '@/lib/use-enter-animation'
 import { cn } from '@/lib/utils'
@@ -307,12 +309,14 @@ function LinkifiedText({ className, text }: { className?: string; text: string }
 function ToolTitle({
   isPending,
   legendary,
+  link,
   status,
   title,
   titleAction
 }: {
   isPending: boolean
   legendary?: boolean
+  link?: boolean
   status: ToolStatus
   title: string
   titleAction?: ToolTitleAction
@@ -322,6 +326,8 @@ function ToolTitle({
       className={cn(
         SCAFFOLD_LABEL_CLASS,
         isPending && 'text-(--conversation-scaffold-meta)',
+        link &&
+          'underline-offset-2 group-hover/script-link:text-foreground group-hover/script-link:underline group-focus-visible/script-link:underline',
         status === 'error' && 'text-destructive',
         status === 'warning' && 'text-amber-700 dark:text-amber-300',
         legendary && !isPending && 'tool-memory-legendary-title text-transparent'
@@ -546,6 +552,11 @@ function ToolEntry({ part }: ToolEntryProps) {
   // what's painted, so the row's Copy button still yields the full output.
   const copyAction = useMemo(() => toolCopyPayload(stablePart, view), [stablePart, view])
 
+  // The name of a script that was written opens the script; the rest of the row
+  // still discloses the diff. A failed edit's subtitle is its error, not a path.
+  const openScript = useOpenScript()
+  const scriptPath = isFileEdit && !isPending && view.status !== 'error' && isScriptPath(view.subtitle) ? view.subtitle : ''
+
   const diffStats = useMemo(
     () => (isFileEdit && view.inlineDiff ? countDiffLineStats(view.inlineDiff) : null),
     [isFileEdit, view.inlineDiff]
@@ -607,6 +618,26 @@ function ToolEntry({ part }: ToolEntryProps) {
     return null
   }
 
+  const heading = (
+    <>
+      <ToolGlyph
+        copy={copy}
+        filePath={isFileEdit ? view.subtitle : undefined}
+        icon={view.icon}
+        legendary={memoryLegendary}
+        status={leadingStatus(isPending, view.status)}
+      />
+      <ToolTitle
+        isPending={isPending}
+        legendary={memoryLegendary}
+        link={Boolean(scriptPath)}
+        status={view.status}
+        title={view.title}
+        titleAction={view.titleAction}
+      />
+    </>
+  )
+
   return (
     <div
       className={cn(
@@ -623,6 +654,18 @@ function ToolEntry({ part }: ToolEntryProps) {
       <div className={cn(open && 'border-b border-(--ui-stroke-tertiary) px-2 py-1.5')}>
         <DisclosureRow
           action={dismissAction}
+          link={
+            scriptPath ? (
+              <button
+                className="group/script-link flex min-w-0 cursor-pointer items-center gap-1.5 pr-1.5 text-left"
+                onClick={() => openScript(scriptPath)}
+                title={scriptPath}
+                type="button"
+              >
+                {heading}
+              </button>
+            ) : undefined
+          }
           onToggle={
             hasExpandableContent
               ? () => {
@@ -639,23 +682,11 @@ function ToolEntry({ part }: ToolEntryProps) {
           trailing={trailing}
         >
           <span
-            className="flex min-w-0 items-center gap-1.5"
+            // The counts alone are shorter than the line the title gave this row.
+            className={cn('flex min-w-0 items-center gap-1.5', scriptPath && 'h-(--conversation-line-height)')}
             title={isFileEdit && view.subtitle ? view.subtitle : undefined}
           >
-            <ToolGlyph
-              copy={copy}
-              filePath={isFileEdit ? view.subtitle : undefined}
-              icon={view.icon}
-              legendary={memoryLegendary}
-              status={leadingStatus(isPending, view.status)}
-            />
-            <ToolTitle
-              isPending={isPending}
-              legendary={memoryLegendary}
-              status={view.status}
-              title={view.title}
-              titleAction={view.titleAction}
-            />
+            {scriptPath ? <span className="sr-only">{view.title}</span> : heading}
             {!isPending && view.countLabel && (
               <span className={cn(SCAFFOLD_META_CLASS, memoryMetaClass)}>{view.countLabel}</span>
             )}

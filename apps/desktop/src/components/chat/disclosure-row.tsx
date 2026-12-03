@@ -18,27 +18,33 @@ import { cn } from '@/lib/utils'
 //     reserves space for it instead of painting underneath it. Interactive
 //     controls go in `action`, which lays out *in flow* at the far right so it
 //     never sits on top of the caret's hit-target.
+//   - `link` is a title with its own click (a file name that opens the file).
+//     It lays out before the toggle, because a button cannot nest inside one.
 export function DisclosureRow({
   action,
   children,
+  link,
   onToggle,
   open,
   trailing
 }: {
   action?: ReactNode
   children: ReactNode
+  link?: ReactNode
   onToggle?: () => void
   open: boolean
   trailing?: ReactNode
 }) {
   return (
     <div className="group/disclosure-row relative flex w-full max-w-full min-w-0 text-(--ui-text-tertiary)">
+      {link}
       <button
         aria-expanded={onToggle ? open : undefined}
         className={cn(
           // max-w-fit so the click target hugs the title text width — no
           // background fill, just the cursor + the affordance caret.
           'flex min-w-0 max-w-fit items-start gap-1.5 text-left transition-colors',
+          link && 'shrink-0',
           onToggle ? 'hover:text-foreground focus-visible:text-foreground' : 'cursor-default'
         )}
         disabled={!onToggle}
